@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🔥❄️ Temperature Converter PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --black:#ff2e2e;
+  --white:#00c6ff;
+  --glass: rgba(255,255,255,0.15);
+}
+
+*{box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#ff2e2e,#0066ff);
+  overflow:hidden;
+}
+
+/* glowing animated background */
+body::before{
+  content:"";
+  position:absolute;
+  inset:-50%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,0,0,0.5),transparent 40%),
+             radial-gradient(circle at 70% 70%,rgba(0,200,255,0.6),transparent 40%);
+  animation:bgmove 10s infinite alternate;
+}
+@keyframes bgmove{
+  to{transform:translate(100px,-100px);}
+}
+
+/* glass card */
+.card{
+  position:relative;
+  z-index:2;
+  width:340px;
+  padding:30px;
+  border-radius:25px;
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  box-shadow:0 0 40px rgba(0,0,0,0.4);
+  text-align:center;
+  color:white;
+}
+
+h1{
+  margin-bottom:10px;
+  letter-spacing:1px;
+}
+
+input,select,button{
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+}
+
+input,select{
+  outline:none;
+}
+
+button{
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--red),var(--blue));
+  color:white;
+  font-weight:bold;
+  box-shadow:0 0 15px rgba(0,0,0,0.4);
+  transition:0.3s;
+}
+button:hover{
+  transform:scale(1.05);
+}
+
+/* result */
+.result{
+  margin-top:20px;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* thermometer */
+.thermo{
+  margin:20px auto;
+  width:30px;
+  height:160px;
+  border-radius:20px;
+  border:2px solid white;
+  position:relative;
+  overflow:hidden;
+}
+.level{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:0%;
+  background:var(--blue);
+  transition:0.5s;
+}
+
+/* particles */
+.particle{
+  position:absolute;
+  pointer-events:none;
+  opacity:0.8;
+  animation:float 3s linear infinite;
+}
+@keyframes float{
+  from{transform:translateY(0);}
+  to{transform:translateY(-200px);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>🔥❄️ Temp Converter</h1>
+  <p>Premium • Smart • Stunning</p>
+
+  <input type="number" id="temp" placeholder="Enter temperature">
+
+  <select id="type">
+    <option value="c2f">Celsius → Fahrenheit</option>
+    <option value="f2c">Fahrenheit → Celsius</option>
+  </select>
+
+  <button onclick="convert()">Convert ✨</button>
+
+  <div class="thermo">
+    <div class="level" id="level"></div>
+  </div>
+
+  <div class="result" id="result">---</div>
+</div>
+
+<script>
+// background music (soft futuristic hum)
+const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+let osc = audioCtx.createOscillator();
+let gain = audioCtx.createGain();
+osc.type="sine";
+osc.frequency.value=110;
+gain.gain.value=0.02;
+osc.connect(gain).connect(audioCtx.destination);
+osc.start();
+
+// click sound
+function clickSound(){
+  let o=audioCtx.createOscillator();
+  let g=audioCtx.createGain();
+  o.frequency.value=600;
+  g.gain.value=0.05;
+  o.connect(g).connect(audioCtx.destination);
+  o.start();
+  o.stop(audioCtx.currentTime+0.1);
+}
+
+function convert(){
+  audioCtx.resume();
+  clickSound();
+
+  let temp = parseFloat(document.getElementById("temp").value);
+  let type = document.getElementById("type").value;
+  let result = document.getElementById("result");
+  let level = document.getElementById("level");
+
+  if(isNaN(temp)){
+    result.innerText="❌ Enter a number";
+    return;
+  }
+
+  let output;
+  if(type==="c2f"){
+    output = (temp*9/5)+32;
+  }else{
+    output = (temp-32)*5/9;
+  }
+
+  result.innerText = output.toFixed(2)+" °";
+
+  // thermometer animation
+  let percent = Math.min(Math.max(output,0),100);
+  level.style.height = percent+"%";
+
+  // color & particles
+  document.body.style.background =
+    output>30
+    ?"linear-gradient(135deg,#ff2e2e,#ff9900)"
+    :"linear-gradient(135deg,#0066ff,#00eaff)";
+
+  level.style.background = output>30?"#ff2e2e":"#00c6ff";
+
+  spawnParticles(output>30?"🔥":"❄️");
+}
+
+function spawnParticles(symbol){
+  for(let i=0;i<15;i++){
+    let p=document.createElement("div");
+    p.className="particle";
+    p.innerText=symbol;
+    p.style.left=Math.random()*100+"%";
+    p.style.bottom="0px";
+    p.style.fontSize=(20+Math.random()*20)+"px";
+    p.style.animationDuration=(2+Math.random()*2)+"s";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),3000);
+  }
+}
+</script>
+
+</body>
+</html>
