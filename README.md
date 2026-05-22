@@ -23,4 +23,4 @@ A premium temperature converter built using **HTML, CSS, and JavaScript**.
 (Enable GitHub Pages to see live)
 
 ## 👨‍💻 Author
-Yogesh
+Yogesh Choudhari
